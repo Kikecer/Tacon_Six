@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tacon Six — Prototipo</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="login" class="login">
+    <div class="brand">TACON <span>SIX</span></div>
+    <p class="sub">DATA VISION · SPORTS ANALYTICS</p>
+    <h1 style="margin-top: 30px;">Bienvenido</h1>
+    <p class="sub">Convierte datos deportivos en información comprensible.</p>
+
+    <label>
+      Correo electrónico (solo demostración)
+      <input class="field" type="email" placeholder="demo@ejemplo.local" autocomplete="off">
+    </label>
+    <label>
+      Contraseña (no se envía)
+      <input class="field" type="password" placeholder="No se valida" autocomplete="off">
+    </label>
+    <label style="display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 12px;">
+      <input type="checkbox" id="age"> Confirmo que cumplo la edad legal aplicable.
+    </label>
+
+    <div class="actions">
+      <button onclick="enter()">Entrar a la demostración</button>
+      <button class="secondary" onclick="alert('Flujo de recuperación: pendiente de backend')">Recuperar contraseña</button>
+    </div>
+
+    <div class="notice" id="loginNotice" role="status" aria-live="polite">
+      Este acceso es demostrativo y no autentica contra el backend. Las estadísticas y estimaciones no garantizan resultados ni ganancias.
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app" class="app hidden">
+
+    <!-- Barra lateral -->
+    <aside class="side">
+      <div class="brand">TACON <span>SIX</span></div>
+      <div class="tag">Data Vision · Sports Analytics</div>
+
+      <button class="nav active" data-screen="dashboard" data-icon="▦" onclick="go('dashboard', this)">
+        ▦ <span class="label">Dashboard</span>
+      </button>
+      <button class="nav" data-screen="importar" data-icon="⇧" onclick="go('importar', this)">
+        ⇧ <span class="label">Importar datos</span>
+      </button>
+      <button class="nav" data-screen="procesar" data-icon="⚙" onclick="go('procesar', this)">
+        ⚙ <span class="label">Procesamiento</span>
+      </button>
+      <button class="nav" data-screen="analisis" data-icon="◫" onclick="go('analisis', this)">
+        ◫ <span class="label">Análisis</span>
+      </button>
+      <button class="nav" data-screen="ia" data-icon="✧" onclick="go('ia', this)">
+        ✧ <span class="label">Asistente IA</span>
+      </button>
+      <button class="nav" data-screen="informes" data-icon="▤" onclick="go('informes', this)">
+        ▤ <span class="label">Informes</span>
+      </button>
+
+      <div style="margin-top: auto;">
+        <button class="nav" onclick="location.reload()">
+          ↪ <span class="label">Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main">
+      <div class="top">
+        <div>
+          <small>MI ESPACIO / <span id="crumb">DASHBOARD</span></small>
+          <h1 id="topTitle">Dashboard</h1>
+          <p class="sub">Información deportiva para decisiones mejor fundamentadas.</p>
+        </div>
+        <span class="pill api-status" id="apiStatus" role="status" aria-live="polite">API: pendiente de conexión</span>
+      </div>
+
+      <div class="checker"></div>
+
+      <!-- SECCIÓN 1: DASHBOARD -->
+      <section id="dashboard" class="screen active">
+        <div class="grid">
+          <div class="card kpi">
+            <small>Partidos recientes cargados</small>
+            <div class="num" id="totalMatches">—</div>
+            <small class="muted" id="matchesDetail">Esperando datos de la API.</small>
+          </div>
+          <div class="card kpi">
+            <small>Goles en partidos cargados</small>
+            <div class="num" id="totalGoals">—</div>
+            <small class="muted">Calculado sobre los partidos recientes recibidos.</small>
+          </div>
+          <div class="card kpi">
+            <small>Equipos registrados</small>
+            <div class="num" id="totalTeams">—</div>
+            <small class="muted" id="competitionsDetail">Esperando datos de la API.</small>
+          </div>
+          <div class="card kpi">
+            <small>Última consulta a la API</small>
+            <div class="num" id="lastUpdate" style="font-size: 21px;">—</div>
+            <small class="muted" id="updateDetail">Sin consulta todavía.</small>
+          </div>
+        </div>
+
+        <div class="layout2">
+          <div class="card">
+            <h2>Goles en los últimos partidos</h2>
+            <div class="bars" id="goalsChart" aria-label="Goles por partido"></div>
+            <div class="muted" id="goalsLabels" style="display:flex; justify-content:space-around; gap:8px; font-size:11px; margin-top:12px;">Esperando datos de la API.</div>
+          </div>
+
+          <div class="card">
+            <h2>Partidos recientes</h2>
+            <div id="recentMatches" aria-live="polite">
+              <p class="muted">Esperando datos de la API.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice" id="dashboardSource" role="status">
+          Los indicadores del dashboard se cargarán desde la API. Sin conexión, no se mostrarán cifras de demostración como si fueran reales.
+        </div>
+
+        <div class="notice">
+          Las tendencias describen datos históricos. No representan resultados seguros ni recomendaciones de apuesta.
+        </div>
+
+        <div class="actions">
+          <button class="secondary" onclick="refreshDashboard()">Actualizar datos desde API</button>
+          <button onclick="go('importar')">Importar datos →</button>
+          <button class="secondary" onclick="go('analisis')">Explorar análisis</button>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: IMPORTAR -->
+      <section id="importar" class="screen">
+        <div class="card">
+          <h2>Importar conjunto de datos</h2>
+          <p class="muted">Carga archivos CSV o Excel para preparar el análisis.</p>
+
+          <div class="drop">
+            ⇧
+            <h2>Arrastra tu archivo aquí</h2>
+            <p class="muted">Formatos admitidos: .CSV, .XLSX</p>
+            <input type="file" id="file" accept=".csv,.xlsx">
+          </div>
+
+          <div class="grid">
+            <div>
+              <small class="muted">Tipo de conjunto</small>
+              <select class="field" id="datasetType">
+                <option value="historical_results">Resultados históricos</option>
+                <option value="player_statistics">Estadísticas de jugadores</option>
+                <option value="betting_odds">Cuotas de apuestas</option>
+                <option value="simulated_participation">Participación simulada</option>
+              </select>
+            </div>
+            <div>
+              <small class="muted">Competición</small>
+              <select class="field" id="competitionSelect">
+                <option value="">Cargando competiciones...</option>
+              </select>
+            </div>
+            <div>
+              <small class="muted">Temporada (opcional)</small>
+              <select class="field" id="seasonSelect" disabled>
+                <option value="">Selecciona una competición primero</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="datasetName">Nombre del conjunto</label>
+          <input class="field" id="datasetName" maxlength="255" placeholder="Nombre para este conjunto de datos" required>
+
+          <div id="fileName" class="muted">Ningún archivo seleccionado.</div>
+
+          <div class="notice" id="importFeedback" role="status" aria-live="polite">
+            La subida se conecta a FastAPI. El procesamiento está disponible únicamente para resultados históricos.
+          </div>
+
+          <div class="actions">
+            <button id="uploadButton" onclick="uploadDataset()">Validar e importar</button>
+            <button class="secondary" onclick="go('dashboard')">Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: PROCESAMIENTO -->
+      <section id="procesar" class="screen">
+        <div class="card hidden" id="processResult" aria-live="polite">
+          <h2>Resultado real del procesamiento</h2>
+          <div class="grid">
+            <div>
+              <small class="muted">Filas totales</small>
+              <div class="num" id="processedTotal">—</div>
+            </div>
+            <div>
+              <small class="muted">Importadas</small>
+              <div class="num good" id="processedImported">—</div>
+            </div>
+            <div>
+              <small class="muted">Rechazadas</small>
+              <div class="num warn" id="processedRejected">—</div>
+            </div>
+            <div>
+              <small class="muted">Duplicadas</small>
+              <div class="num" id="processedDuplicates">—</div>
+            </div>
+          </div>
+          <p class="muted" id="processDetail"></p>
+        </div>
+
+        <div class="notice">
+          Los indicadores y registros de ejemplo que aparecen a continuación son datos demostrativos; no proceden de PostgreSQL ni del dataset recién importado.
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <small class="muted">Filas válidas</small>
+            <div class="num">12,480</div>
+          </div>
+          <div class="card">
+            <small class="muted">Valores faltantes</small>
+            <div class="num warn">126</div>
+          </div>
+          <div class="card">
+            <small class="muted">Duplicados</small>
+            <div class="num">18</div>
+          </div>
+          <div class="card">
+            <small class="muted">Errores detectados</small>
+            <div class="num warn">7</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Calidad del conjunto de datos</h2>
+          <p class="muted">Integridad general estimada</p>
+          <div class="progress">
+            <span style="width: 94%;"></span>
+          </div>
+          <p class="good" style="margin-top:12px;">94% de registros utilizables</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Campo</th>
+                <th>Problema</th>
+                <th>Acción sugerida</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>team_home</td>
+                <td>3 nombres inconsistentes</td>
+                <td>Normalizar</td>
+              </tr>
+              <tr>
+                <td>goals_away</td>
+                <td>12 valores faltantes</td>
+                <td>Revisar origen</td>
+              </tr>
+              <tr>
+                <td>match_date</td>
+                <td>7 formatos inválidos</td>
+                <td>Corregir formato</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="actions">
+            <button onclick="go('analisis')">Aplicar procesamiento →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: ANÁLISIS -->
+      <section id="analisis" class="screen">
+        <div class="notice">
+          Comparaciones y probabilidades de esta pantalla son ejemplos ilustrativos, no resultados calculados por la API.
+        </div>
+        <div class="card">
+          <h2>Explorador de rendimiento</h2>
+          <div class="grid">
+            <select class="field">
+              <option>Competición: Todas</option>
+              <option>Premier League</option>
+            </select>
+            <select class="field">
+              <option>Temporada: 2025/26</option>
+            </select>
+            <select class="field">
+              <option>Equipo: Todos</option>
+              <option>Atlético Norte</option>
+            </select>
+            <select class="field">
+              <option>Periodo: Últimos 10 partidos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="layout2">
+          <div class="card">
+            <h2>Comparación de equipos</h2>
+            <div class="row">
+              <span>Atlético Norte · Goles/partido</span>
+              <b>1.8</b>
+            </div>
+            <div class="row">
+              <span>Real Sur · Goles/partido</span>
+              <b>1.4</b>
+            </div>
+            <div class="row">
+              <span>Atlético Norte · Posesión media</span>
+              <b>56%</b>
+            </div>
+            <div class="row">
+              <span>Real Sur · Posesión media</span>
+              <b>49%</b>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Probabilidad estimada · ejemplo</h2>
+            <div class="row">
+              <span>Victoria local</span>
+              <b>48%</b>
+            </div>
+            <div class="progress"><span style="width: 48%;"></span></div>
+
+            <div class="row">
+              <span>Empate</span>
+              <b>27%</b>
+            </div>
+            <div class="progress"><span style="width: 27%;"></span></div>
+
+            <div class="row">
+              <span>Victoria visitante</span>
+              <b>25%</b>
+            </div>
+            <div class="progress"><span style="width: 25%;"></span></div>
+
+            <small class="muted">Estimación ilustrativa, no predicción garantizada.</small>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button onclick="go('ia')">Consultar con IA →</button>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: ASISTENTE IA -->
+      <section id="ia" class="screen">
+        <div class="notice">
+          Las consultas y respuestas mostradas son ejemplos estáticos. El backend todavía no ofrece un endpoint de asistente IA.
+        </div>
+        <div class="card">
+          <h2>DataVision AI · Insights</h2>
+          <p class="muted">Pregunta sobre los datos disponibles. La IA explica patrones; no ofrece apuestas seguras.</p>
+
+          <div class="chat">
+            <b>Ejemplo de consulta</b><br>
+            ¿Cómo ha rendido Atlético Norte en sus últimos 10 partidos?
+          </div>
+
+          <div class="chat">
+            <b class="good">DataVision AI</b><br>
+            En el conjunto seleccionado, Atlético Norte registra una media de 1.8 goles por partido. La muestra indica mejor rendimiento ofensivo como local. Para interpretar esta tendencia conviene revisar el nivel de los rivales, las fechas y el tamaño de la muestra.
+          </div>
+
+          <input class="field" placeholder="Escribe tu pregunta...">
+
+          <div class="actions">
+            <button onclick="alert('La conexión con la API de IA se implementará en el backend.')">Enviar consulta</button>
+            <button class="secondary" onclick="go('informes')">Crear informe →</button>
+          </div>
+
+          <div class="notice">
+            La IA puede cometer errores. Contrasta sus explicaciones con los datos originales y la metodología.
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 6: INFORMES -->
+      <section id="informes" class="screen">
+        <div class="notice">
+          Los informes de esta pantalla y el CSV exportado son demostrativos; no se consultan ni guardan en la API.
+        </div>
+        <div class="card">
+          <h2>Informes e historial</h2>
+          <p class="muted">Consulta y exporta los análisis guardados.</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Informe</th>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Rendimiento · Atlético Norte</td>
+                <td>19 Nov 2026</td>
+                <td>Comparación</td>
+                <td><span class="pill">Listo</span></td>
+                <td><button class="secondary" onclick="alert('Vista previa de informe de ejemplo')">Abrir</button></td>
+              </tr>
+              <tr>
+                <td>Tendencias · Jornada 12</td>
+                <td>18 Nov 2026</td>
+                <td>Tendencias</td>
+                <td><span class="pill">Listo</span></td>
+                <td><button class="secondary" onclick="alert('Vista previa de informe de ejemplo')">Abrir</button></td>
+              </tr>
+              <tr>
+                <td>Probabilidades · Liga</td>
+                <td>16 Nov 2026</td>
+                <td>Estimación</td>
+                <td><span class="pill">Listo</span></td>
+                <td><button class="secondary" onclick="alert('Vista previa de informe de ejemplo')">Abrir</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="actions">
+            <button onclick="downloadReport()">Exportar resumen CSV</button>
+            <button class="secondary" onclick="go('dashboard')">Volver al dashboard</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="foot">
+        Tacon Six · DataVision Sports Analytics · Prototipo académico · Módulos demostrativos señalados
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

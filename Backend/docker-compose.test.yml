@@ -1,0 +1,20 @@
+name: tacon_six_test
+
+services:
+  test_db:
+    image: postgres:16-alpine
+    container_name: tacon_six_test_db
+    restart: "no"
+    environment:
+      POSTGRES_USER: tacon_test_user
+      POSTGRES_PASSWORD: ${TACON_TEST_DB_PASSWORD:?Set TACON_TEST_DB_PASSWORD in .env.test}
+      POSTGRES_DB: tacon_six_test
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
